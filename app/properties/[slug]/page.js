@@ -322,6 +322,14 @@ export default function PropertyDetailPage() {
     return () => { alive = false; };
   }, [propertySlug]);
 
+  // This page mounted successfully, so renew the error boundary's one-shot
+  // reload budget (see error.js). Each future intermittent crash then gets its
+  // own single auto-recovery, while a page that crashes before it ever mounts
+  // can only reload once and cannot loop.
+  useEffect(() => {
+    try { sessionStorage.removeItem('hg_prop_reloaded'); } catch (_) {}
+  }, []);
+
   // Modal functions
   const openModal = (images, startIndex) => {
     setModalImages(images);
