@@ -325,6 +325,24 @@ export default function SellLandForm({ landingPage, headline, subhead, bullets }
       return;
     }
 
+    // Step 10 (County) → block known junk-lot counties (Mohave AZ, Costilla CO)
+    // unless they have real acreage (50+). These areas are cheap sub-dividable
+    // lots we don't buy; sending them the existing "doesn't meet criteria" screen
+    // (instead of submitting) keeps them out of the CRM and out of Google as leads.
+    if (currentStep === 10) {
+      const county = String(formData.propertyCounty || '').trim().toLowerCase();
+      const state = String(formData.propertyState || '').trim().toLowerCase();
+      const isJunkCounty =
+        (state === 'arizona' && county === 'mohave') ||
+        (state === 'colorado' && county === 'costilla');
+      const hasLargeAcreage = formData.acres === '50-100 Acres' || formData.acres === '100+ Acres';
+      if (isJunkCounty && !hasLargeAcreage) {
+        trackerRef.current?.trackDisqualification(10, `${formData.propertyCounty}, ${formData.propertyState} under 50 acres`);
+        setShowDisqualifiedModal(true);
+        return;
+      }
+    }
+
     setCurrentStep(currentStep + 1);
     window.scrollTo({ top: document.getElementById('contact-form')?.offsetTop - 100 || 0, behavior: 'smooth' });
   };
