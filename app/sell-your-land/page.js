@@ -297,6 +297,9 @@ export default function SellYourLandPage() {
     Texas: ['Bandera', 'Brewster', 'Culberson', 'Hudspeth', 'Kerr', 'Liberty', 'Polk', 'Presidio'],
     Utah: ['Box Elder', 'Iron', 'Millard'],
   };
+  // Blocked counties with a LOWER acreage carve-out: anything over 10 acres
+  // passes (instead of the default 50+). Jordan buys these TX areas at 10+ ac.
+  const LOWER_ACRE_PASS = { Texas: ['Liberty', 'Polk'] };
 
   const handleNext = () => {
     // Check if user selected realtor or wholesaler on step 1
@@ -367,9 +370,14 @@ export default function SellYourLandPage() {
       const county = String(formData.propertyCounty || '').trim();
       const blockedList = BLOCKED_COUNTIES[state] || [];
       const isJunkCounty = blockedList.some((c) => c.toLowerCase() === county.toLowerCase());
-      const hasLargeAcreage = formData.acres === '50-100 Acres' || formData.acres === '100+ Acres';
-      if (isJunkCounty && !hasLargeAcreage) {
-        trackerRef.current?.trackDisqualification(10, `${formData.propertyCounty}, ${formData.propertyState} under 50 acres`);
+      // Default carve-out is 50+ acres; Liberty + Polk TX pass at anything over 10.
+      const isLowerBar = (LOWER_ACRE_PASS[state] || []).some((c) => c.toLowerCase() === county.toLowerCase());
+      const passAcres = isLowerBar
+        ? ['10-20 Acres', '20-50 Acres', '50-100 Acres', '100+ Acres']
+        : ['50-100 Acres', '100+ Acres'];
+      const hasEnoughAcreage = passAcres.includes(formData.acres);
+      if (isJunkCounty && !hasEnoughAcreage) {
+        trackerRef.current?.trackDisqualification(10, `${formData.propertyCounty}, ${formData.propertyState} under acreage floor`);
         setShowDisqualifiedModal(true);
         return;
       }
