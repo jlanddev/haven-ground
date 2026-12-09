@@ -274,6 +274,30 @@ export default function SellYourLandPage() {
     }
   };
 
+  // Junk-area blocklist — cheap, oversupplied "desert square" / paper-subdivision
+  // areas we don't buy. Blocking at the state/county step (before submit) means
+  // NO lead is created and NO Google conversion fires, so Google stops training
+  // on lots we'd never close. Counties are keyed by state so a shared county name
+  // (e.g. "Washington", "Lake") only blocks in the intended state. Large parcels
+  // (50+ ac) still pass a blocked COUNTY, since a big parcel there can be a real
+  // deal; excluded STATES (AK, HI) are a hard block with no acreage exception.
+  const BLOCKED_STATES = ['Alaska', 'Hawaii'];
+  const BLOCKED_COUNTIES = {
+    Arizona: ['Apache', 'Cochise', 'La Paz', 'Mohave', 'Navajo', 'Yuma'],
+    Arkansas: ['Baxter', 'Fulton', 'Izard', 'Sharp'],
+    California: ['Imperial', 'Modoc'],
+    Colorado: ['Alamosa', 'Conejos', 'Costilla', 'Saguache'],
+    Florida: ['Hendry', 'Highlands', 'Putnam', 'Washington'],
+    Michigan: ['Lake', 'Roscommon'],
+    Missouri: ['Camden', 'Morgan', 'Stone', 'Taney'],
+    'North Carolina': ['Cherokee', 'Swain'],
+    Nevada: ['Elko', 'Esmeralda', 'Nye', 'Pershing'],
+    'New Mexico': ['Cibola', 'Luna', 'McKinley', 'Otero', 'Socorro', 'Torrance', 'Valencia'],
+    Oregon: ['Harney', 'Klamath', 'Lake'],
+    Texas: ['Bandera', 'Brewster', 'Culberson', 'Hudspeth', 'Kerr', 'Liberty', 'Polk', 'Presidio'],
+    Utah: ['Box Elder', 'Iron', 'Millard'],
+  };
+
   const handleNext = () => {
     // Check if user selected realtor or wholesaler on step 1
     if (currentStep === 1 && (formData.position === 'realtor' || formData.position === 'wholesaler')) {
@@ -325,16 +349,24 @@ export default function SellYourLandPage() {
       return;
     }
 
-    // Step 10 (County) → block known junk-lot counties (Mohave AZ, Costilla CO)
-    // unless they have real acreage (50+). These areas are cheap sub-dividable
-    // lots we don't buy; sending them the existing "doesn't meet criteria" screen
-    // (instead of submitting) keeps them out of the CRM and out of Google as leads.
+    // Step 9 (State) → hard-block states we never buy in (Alaska, Hawaii). No
+    // acreage exception; we do zero deals there.
+    if (currentStep === 9 && BLOCKED_STATES.includes(String(formData.propertyState || '').trim())) {
+      trackerRef.current?.trackDisqualification(9, `${formData.propertyState} (excluded state)`);
+      setShowDisqualifiedModal(true);
+      return;
+    }
+
+    // Step 10 (County) → block known cheap junk-lot counties nationwide unless
+    // they have real acreage (50+). These are oversupplied "desert square" /
+    // paper-subdivision areas we don't buy; routing them to the existing
+    // "doesn't meet criteria" screen (instead of submitting) keeps them out of
+    // the CRM and out of Google as leads so Google stops optimizing toward them.
     if (currentStep === 10) {
-      const county = String(formData.propertyCounty || '').trim().toLowerCase();
-      const state = String(formData.propertyState || '').trim().toLowerCase();
-      const isJunkCounty =
-        (state === 'arizona' && county === 'mohave') ||
-        (state === 'colorado' && county === 'costilla');
+      const state = String(formData.propertyState || '').trim();
+      const county = String(formData.propertyCounty || '').trim();
+      const blockedList = BLOCKED_COUNTIES[state] || [];
+      const isJunkCounty = blockedList.some((c) => c.toLowerCase() === county.toLowerCase());
       const hasLargeAcreage = formData.acres === '50-100 Acres' || formData.acres === '100+ Acres';
       if (isJunkCounty && !hasLargeAcreage) {
         trackerRef.current?.trackDisqualification(10, `${formData.propertyCounty}, ${formData.propertyState} under 50 acres`);
