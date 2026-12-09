@@ -291,7 +291,7 @@ export default function SellYourLandPage() {
     Michigan: ['Lake', 'Roscommon'],
     Missouri: ['Camden', 'Morgan', 'Stone', 'Taney'],
     'North Carolina': ['Cherokee', 'Swain'],
-    Nevada: ['Elko', 'Esmeralda', 'Nye', 'Pershing'],
+    Nevada: ['Elko', 'Esmeralda', 'Nye', 'Pershing', 'Washoe'],
     'New Mexico': ['Cibola', 'Luna', 'McKinley', 'Otero', 'Socorro', 'Torrance', 'Valencia'],
     Oregon: ['Harney', 'Klamath', 'Lake'],
     Texas: ['Bandera', 'Brewster', 'Culberson', 'Hudspeth', 'Kerr', 'Liberty', 'Polk', 'Presidio'],
