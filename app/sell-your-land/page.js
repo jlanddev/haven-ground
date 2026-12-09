@@ -285,7 +285,7 @@ export default function SellYourLandPage() {
   const BLOCKED_COUNTIES = {
     Arizona: ['Apache', 'Cochise', 'La Paz', 'Mohave', 'Navajo', 'Yuma'],
     Arkansas: ['Baxter', 'Fulton', 'Izard', 'Sharp'],
-    California: ['Imperial', 'Modoc'],
+    California: ['Imperial', 'Kern', 'Modoc'],
     Colorado: ['Alamosa', 'Conejos', 'Costilla', 'Saguache'],
     Florida: ['Hendry', 'Highlands', 'Putnam', 'Washington'],
     Michigan: ['Lake', 'Roscommon'],
