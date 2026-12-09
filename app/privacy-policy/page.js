@@ -63,7 +63,7 @@ export default function PrivacyPolicyPage() {
       <main className="flex-1 bg-[#F5EFD9] py-12 px-4">
         <div className="max-w-4xl mx-auto bg-white rounded-lg shadow-lg p-8 md:p-12">
           <h1 className="text-4xl font-bold text-[#2F4F33] mb-4">Privacy Policy</h1>
-          <p className="text-[#7D6B58] mb-8">Last updated: October 07, 2025</p>
+          <p className="text-[#7D6B58] mb-8">Last updated: December 08, 2026</p>
 
           <div className="prose prose-lg max-w-none text-[#3A4045]">
             <p className="mb-6">
@@ -183,6 +183,11 @@ export default function PrivacyPolicyPage() {
               <li><strong>With other users:</strong> When You share personal information or otherwise interact in the public areas with other users, such information may be viewed by all users and may be publicly distributed outside.</li>
               <li><strong>With Your consent:</strong> We may disclose Your personal information for any other purpose with Your consent.</li>
             </ul>
+
+            <h3 className="text-xl font-semibold text-[#2F4F33] mt-6 mb-3">Advertising and Analytics</h3>
+            <p className="mb-6">
+              We use Google Ads, Google Analytics and Meta (Facebook) advertising services. We may share information you give us, such as your email address and phone number, with Google and Meta in a hashed (encrypted) form so we can measure our ads and show relevant ads to you and people similar to you. You can control ad personalization at adssettings.google.com and in your Facebook ad settings, or contact us to opt out.
+            </p>
 
             <h3 className="text-xl font-semibold text-[#2F4F33] mt-6 mb-3">Retention of Your Personal Data</h3>
             <p className="mb-4">
